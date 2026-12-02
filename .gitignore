@@ -1,0 +1,12 @@
+# Dependencias y compilación
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+
+# Variables de entorno y logs locales
+.env
+.env.*
+*.local
+npm-debug.log*
