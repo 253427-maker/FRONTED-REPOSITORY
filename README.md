@@ -43,3 +43,8 @@ npm run build
 
 - **Publicar (`POST .../publish`) y editar documento publicado (`PUT /api/v1/documents/{document_id}`)**: el cliente HTTP (`src/api/client.ts`) conserva el código de estado; cuando el backend responde `202 Accepted` (por ejemplo con `CMS_SIMULATE_ASYNC_202=true`), `EditorPage` muestra un aviso de proceso en segundo plano con el botón **Actualizar estado** (`GET`) sin afirmar que la compilación externa ya terminó.
 - **Revisión (`POST .../submit-review`)**: queda fuera de la interfaz de este MVP inicial (por no contar con Agente Experto externo confirmado), aunque el backend sí implementa su respuesta `200`/`202` y está cubierta por `pytest`.
+
+## Protección básica de escrituras (`X-API-Key`)
+
+- La barra superior permite ingresar la clave de acceso configurada en el backend (`CMS_ADMIN_TOKEN`) para enviarla en la cabecera `X-API-Key`.
+- La clave se guarda **únicamente en `sessionStorage` del navegador**; nunca se almacena en variables `VITE_*` ni en el código fuente. Es una protección básica para la demostración, no un sistema de autenticación completo.

@@ -1,3 +1,4 @@
+import { getAdminKey } from "../storage/adminKey";
 import type {
   ArchiveResponse,
   DocumentCreatePayload,
@@ -54,11 +55,13 @@ async function requestWithStatus<T>(path: string, init: RequestInit = {}): Promi
   const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
+    const adminKey = getAdminKey();
     const res = await fetch(`${API_BASE}${path}`, {
       ...init,
       signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
+        ...(adminKey ? { "X-API-Key": adminKey } : {}),
         ...(init.headers || {}),
       },
     });
@@ -69,6 +72,12 @@ async function requestWithStatus<T>(path: string, init: RequestInit = {}): Promi
 
     const data: unknown = await res.json().catch(() => null);
     if (!res.ok) {
+      if (res.status === 401) {
+        throw new ApiError(
+          401,
+          "Falta o es incorrecta la clave de acceso (X-API-Key). Ingrésala en la barra superior."
+        );
+      }
       throw new ApiError(res.status, extractErrorMessage(data, res.status));
     }
     return { data: data as T, status: res.status };
